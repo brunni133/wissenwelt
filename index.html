@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WissenWelt – Lernen ohne Grenzen</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#0b1020;
+color:#fff;
+}
+header{
+padding:22px;
+background:#141c32;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:12px;
+}
+.logo{
+font-size:25px;
+font-weight:bold;
+}
+main{
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+.hero{
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+padding:35px 22px;
+border-radius:24px;
+margin-bottom:25px;
+}
+h1{font-size:32px}
+p{line-height:1.6;color:#cbd5e1}
+.hero p{color:white}
+button{
+border:0;
+border-radius:12px;
+padding:13px 18px;
+background:#6366f1;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+margin:5px 0;
+}
+button:disabled{opacity:.5}
+.gold{
+background:#fbbf24;
+color:#171717;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+gap:14px;
+}
+.card{
+background:#182137;
+border:1px solid #293550;
+padding:20px;
+border-radius:18px;
+margin-bottom:15px;
+}
+.subject{
+text-align:center;
+cursor:pointer;
+}
+.subject:hover{
+border-color:#818cf8;
+}
+.emoji{font-size:36px}
+.price{font-size:40px;font-weight:bold}
+input{
+width:100%;
+padding:15px;
+background:#182137;
+border:1px solid #394560;
+border-radius:12px;
+color:white;
+font-size:16px;
+margin-bottom:20px;
+}
+progress{
+width:100%;
+height:18px;
+accent-color:#818cf8;
+}
+footer{
+text-align:center;
+padding:30px;
+color:#94a3b8;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🌍 WissenWelt</div>
+<button class="gold" onclick="showPremium()">
+👑 Premium
+</button>
+</header>
+
+<main>
+
+<section class="hero">
+<h1>Lernen ohne Grenzen.</h1>
+<p>Entdecke die Welt des Wissens.
+Lerne kostenlos, jederzeit und überall.</p>
+<button onclick="document.getElementById('faecher').scrollIntoView({behavior:'smooth'})">
+Jetzt kostenlos lernen
+</button>
+</section>
+
+<section class="card">
+<h2>🔥 Dein Lernfortschritt</h2>
+<p>Abgeschlossene Quizfragen: <span id="points">0</span></p>
+<progress id="progress" value="0" max="8"></progress>
+</section>
+
+<h2 id="faecher">📚 Entdecke deine Fächer</h2>
+
+<input id="search" placeholder="🔍 Fach suchen..."
+oninput="renderSubjects()">
+
+<div class="grid" id="subjects"></div>
+
+<section class="card" id="lesson" hidden>
+<h2 id="lessonTitle"></h2>
+<p id="lessonText"></p>
+<h3>🧠 Teste dein Wissen</h3>
+<p id="question"></p>
+<div id="answers"></div>
+<p id="feedback" aria-live="polite"></p>
+
+<hr>
+
+<h3>👑 Vertiefendes Lernen</h3>
+<p id="advancedText"></p>
+<button class="gold" id="unlock" onclick="showPremium()">
+Premium entdecken
+</button>
+</section>
+
+<section class="card" id="premium">
+<h2>👑 WissenWelt Premium</h2>
+<div class="price">3,99 €</div>
+<p>pro Monat</p>
+<p>
+✓ Erweiterte Lernunterlagen<br>
+✓ Zusätzliche Übungen<br>
+✓ Vertiefende Erklärungen<br>
+✓ Prüfungsvorbereitung als Ausbauziel
+</p>
+<button class="gold" onclick="activateDemo()">
+Premium kostenlos testen – Demo
+</button>
+<p id="premiumStatus">
+Testversion: Es werden keine Zahlungen ausgelöst.
+</p>
+</section>
+
+</main>
+
+<footer>
+© 2026 WissenWelt<br>
+Bildung für alle. Wissen ohne Grenzen.
+</footer>
+
+<script>
+const subjects = [
+{
+name:"Mathematik",
+icon:"🔢",
+text:"Brüche bestehen aus einem Zähler und einem Nenner. Der Nenner gibt an, in wie viele gleich große Teile ein Ganzes geteilt wird.",
+question:"Was ist 1/2 + 1/4?",
+answers:["2/6","3/4","1/8"],
+correct:1,
+advanced:"Erweitere zuerst auf einen gemeinsamen Nenner: 1/2 = 2/4. Danach addierst du die Zähler. Übung: Berechne 2/3 + 1/6. Lösung: 5/6."
+},
+{
+name:"Deutsch",
+icon:"📖",
+text:"Nomen bezeichnen Lebewesen, Dinge und Begriffe. Im Deutschen werden sie großgeschrieben.",
+question:"Welches Wort ist ein Nomen?",
+answers:["laufen","schnell","Schule"],
+correct:2,
+advanced:"Nomen können in vier Fällen stehen: Nominativ, Genitiv, Dativ und Akkusativ. Übung: Bestimme den Fall von 'dem Kind' in 'Ich helfe dem Kind'. Lösung: Dativ."
+},
+{
+name:"Englisch",
+icon:"🇬🇧",
+text:"Das Simple Present beschreibt Gewohnheiten und regelmäßige Handlungen.",
+question:"Welche Form ist richtig?",
+answers:["He plays","He play","He playing"],
+correct:0,
+advanced:"Bei he, she und it wird im Simple Present meistens ein s angehängt. Übung: She ___ English every day. Lösung: studies."
+},
+{
+name:"Geografie",
+icon:"🌍",
+text:"Die Erde besitzt sieben Kontinente. Asien ist der flächenmäßig größte Kontinent.",
+question:"Welcher Kontinent ist der größte?",
+answers:["Europa","Asien","Afrika"],
+correct:1,
+advanced:"Klimazonen entstehen unter anderem durch unterschiedliche Sonneneinstrahlung. Untersuche, warum es am Äquator durchschnittlich wärmer ist als an den Polen."
+},
+{
+name:"Geschichte",
+icon:"🏛️",
+text:"Geschichte beschäftigt sich mit vergangenen Ereignissen und gesellschaftlichen Entwicklungen.",
+question:"Wann fiel die Berliner Mauer?",
+answers:["1945","1989","2001"],
+correct:1,
+advanced:"Der Kalte Krieg war ein politischer und ideologischer Konflikt zwischen dem westlichen und östlichen Machtblock. Erkläre den Zusammenhang zwischen dem Mauerfall und der deutschen Wiedervereinigung."
+},
+{
+name:"Biologie",
+icon:"🧬",
+text:"Pflanzen nutzen bei der Fotosynthese Lichtenergie, Wasser und Kohlenstoffdioxid zur Herstellung von Zucker.",
+question:"Welches Gas wird dabei freigesetzt?",
+answers:["Sauerstoff","Helium","Stickstoff"],
+correct:0,
+advanced:"Chlorophyll absorbiert Lichtenergie. Die Fotosynthese umfasst lichtabhängige Reaktionen und den Calvin-Zyklus. Erkläre die Bedeutung des Lichts für diesen Prozess."
+},
+{
+name:"Physik",
+icon:"⚡",
+text:"Geschwindigkeit berechnet man, indem man die zurückgelegte Strecke durch die benötigte Zeit teilt.",
+question:"100 km in 2 Stunden ergeben?",
+answers:["200 km/h","50 km/h","25 km/h"],
+correct:1,
+advanced:"Bei gleichmäßiger Beschleunigung verändert sich die Geschwindigkeit pro Zeiteinheit konstant. Übung: Ein Körper beschleunigt 4 Sekunden lang mit 2 m/s² aus dem Stillstand. Lösung: 8 m/s."
+},
+{
+name:"Informatik",
+icon:"💻",
+text:"Programmiersprachen ermöglichen es, Computern Anweisungen zu geben.",
+question:"Wofür wird HTML verwendet?",
+answers:["Webseiten strukturieren","Batterien laden","Fotos drucken"],
+correct:0,
+advanced:"HTML strukturiert Inhalte, CSS gestaltet sie und JavaScript ermöglicht Interaktionen. Übung: Erstelle eine Überschrift mit einem h1-Element."
+}
+];
+
+let completed = JSON.parse(
+localStorage.getItem("wwCompleted") || "[]"
+);
+
+let premiumDemo = false;
+let currentSubject = null;
+
+function updateProgress(){
+document.getElementById("points").textContent=completed.length;
+document.getElementById("progress").value=completed.length;
+}
+
+function renderSubjects(){
+const search=document.getElementById("search").value.toLowerCase();
+const container=document.getElementById("subjects");
+container.innerHTML="";
+
+subjects.forEach((s,i)=>{
+if(!s.name.toLowerCase().includes(search))return;
+
+const button=document.createElement("button");
+button.className="card subject";
+button.innerHTML='<div class="emoji">'+s.icon+'</div><h3>'+s.name+'</h3>';
+button.onclick=()=>openSubject(i);
+container.appendChild(button);
+});
+}
+
+function openSubject(i){
+currentSubject=i;
+const s=subjects[i];
+document.getElementById("lesson").hidden=false;
+document.getElementById("lessonTitle").textContent=s.icon+" "+s.name;
+document.getElementById("lessonText").textContent=s.text;
+document.getElementById("question").textContent=s.question;
+document.getElementById("feedback").textContent="";
+
+const box=document.getElementById("answers");
+box.innerHTML="";
+
+s.answers.forEach((answer,index)=>{
+const button=document.createElement("button");
+button.textContent=answer;
+button.style.display="block";
+button.style.width="100%";
+
+button.onclick=()=>{
+if(index===s.correct){
+document.getElementById("feedback").textContent="✅ Richtig! Gut gemacht.";
+if(!completed.includes(i)){
+completed.push(i);
+localStorage.setItem("wwCompleted",JSON.stringify(completed));
+}
+updateProgress();
+box.querySelectorAll("button").forEach(b=>b.disabled=true);
+}else{
+document.getElementById("feedback").textContent="Noch nicht richtig. Versuche es erneut!";
+}
+};
+
+box.appendChild(button);
+});
+
+updateAdvanced();
+document.getElementById("lesson").scrollIntoView({behavior:"smooth"});
+}
+
+function updateAdvanced(){
+if(currentSubject===null)return;
+document.getElementById("advancedText").textContent=premiumDemo
+? subjects[currentSubject].advanced
+: "🔒 Entdecke zusätzliche Lernunterlagen mit Premium.";
+document.getElementById("unlock").hidden=premiumDemo;
+}
+
+function showPremium(){
+document.getElementById("premium").scrollIntoView({behavior:"smooth"});
+}
+
+function activateDemo(){
+premiumDemo=true;
+document.getElementById("premiumStatus").textContent=
+"👑 Premium-Demo aktiviert. Keine Zahlung erforderlich.";
+updateAdvanced();
+}
+
+renderSubjects();
+updateProgress();
+</script>
+
+</body>
+</html>
